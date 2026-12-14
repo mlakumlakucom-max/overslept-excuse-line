@@ -4,25 +4,37 @@ import { join } from "node:path";
 const line =
   "I dreamed I finished a double shift and earned a day off, so I woke up, thanked my boss, and took it.";
 
-if (line.trim().length === 0) {
-  throw new Error("Entry line must not be empty.");
+const MAX_CHARACTERS = 120;
+
+function validateLine(candidate: string): number {
+  const characterCount = [...candidate].length;
+
+  if (candidate.trim().length === 0) {
+    throw new Error("Entry line must not be empty.");
+  }
+
+  if (characterCount > MAX_CHARACTERS) {
+    throw new Error(
+      `Entry line is ${characterCount} characters; the limit is ${MAX_CHARACTERS}.`,
+    );
+  }
+
+  if (candidate.includes("\n") || candidate.includes("\r")) {
+    throw new Error("Entry line must be a single line without newline characters.");
+  }
+
+  if (candidate !== candidate.trim()) {
+    throw new Error("Entry line must not have leading or trailing spaces.");
+  }
+
+  return characterCount;
 }
 
-if ([...line].length > 120) {
-  throw new Error(`Entry line is ${[...line].length} characters; the limit is 120.`);
-}
-
-if (line.includes("\n") || line.includes("\r")) {
-  throw new Error("Entry line must be a single line without newline characters.");
-}
-
-if (line !== line.trim()) {
-  throw new Error("Entry line must not have leading or trailing spaces.");
-}
-
+const characterCount = validateLine(line);
 const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "./out";
+
 mkdirSync(outputDir, { recursive: true });
 writeFileSync(join(outputDir, "entry.txt"), line, "utf8");
 
-console.log(`${[...line].length} characters`);
+console.log(`${characterCount} characters`);
 console.log(line);
